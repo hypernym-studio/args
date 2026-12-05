@@ -20,7 +20,8 @@
 
 ## Features
 
-- TypeScript friendly
+- Written in TypeScript
+- Built-in Type Declarations
 - Fully tree-shakeable
 - No dependencies
 
@@ -202,6 +203,8 @@ createArgs({
 
 ## License
 
-Developed in 🇭🇷 Croatia, © Hypernym Studio.
+Developed in 🇭🇷 Croatia.
 
-Released under the [MIT](LICENSE.txt) license.
+Copyright © Ivo Dolenc.
+
+Licensed under the [MIT](LICENSE.txt) License.
