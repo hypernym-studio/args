@@ -1,14 +1,12 @@
 export type Defaults = Record<string, unknown>
 
-export type Args<T = Defaults> = T & {
+export type Args<T extends object = Defaults> = T & {
   _: string[]
 }
 
 export interface Options {
   /**
    * Specifies an array of values to parse as arguments.
-   *
-   * @default process.argv.slice(2)
    *
    * @example
    *
@@ -19,12 +17,12 @@ export interface Options {
    *   argv: process.argv.slice(2),
    * })
    * ```
+   *
+   * @default process.argv.slice(2)
    */
   argv?: string[]
   /**
    * Specifies an `alias` object that will be added to the parsed output with matching values.
-   *
-   * @default undefined
    *
    * @example
    *
@@ -38,12 +36,12 @@ export interface Options {
    *   },
    * })
    * ```
+   *
+   * @default undefined
    */
   alias?: Record<string, string | string[]>
   /**
    * Specifies an `defaults` object that will be added to the parsed output regardless of `CLI` inputs.
-   *
-   * @default undefined
    *
    * @example
    *
@@ -57,14 +55,14 @@ export interface Options {
    *   }
    * })
    * ```
+   *
+   * @default undefined
    */
   defaults?: Defaults & {
     _?: string[]
   }
   /**
    * Specifies an array of values that will be skipped when parsing arguments.
-   *
-   * @default undefined
    *
    * @example
    *
@@ -75,8 +73,10 @@ export interface Options {
    *   exclude: ['arg', '--flag', '-alias'],
    * })
    * ```
+   *
+   * @default undefined
    */
   exclude?: string[]
 }
 
-export * from '@'
+export * from './index.ts'
