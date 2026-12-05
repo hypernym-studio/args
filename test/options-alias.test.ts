@@ -1,4 +1,4 @@
-import { createArgs } from '@'
+import { createArgs } from '#index'
 import { test, expect } from 'vitest'
 
 test('args-options-alias', () => {
