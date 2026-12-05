@@ -1,5 +1,5 @@
-import { isString, isArray, isFlag, isAlias } from './utils'
-import type { Defaults, Args, Options } from './types'
+import { isString, isArray, isFlag, isAlias } from './utils.ts'
+import type { Defaults, Args, Options } from './types.ts'
 
 /**
  * Creates a command-line argument parser.
@@ -20,7 +20,7 @@ import type { Defaults, Args, Options } from './types'
  *
  * @see [Repository](https://github.com/hypernym-studio/args)
  */
-export function createArgs<T = Defaults>({
+export function createArgs<T extends object = Defaults>({
   argv = process.argv.slice(2),
   alias,
   defaults,
@@ -33,52 +33,54 @@ export function createArgs<T = Defaults>({
   const excludes = ['--', '-', ...(exclude || [])]
   argv = argv.filter((arg) => !excludes.includes(arg))
 
-  const setArg = (arg: string, index: number) => {
+  const setArg = (arg: string, index: number): number => {
     let value: boolean | string = true
     let argKey: string = isFlag(arg) ? arg.slice(2) : arg.slice(1)
-    let argValue: string
+    let argValue: string | undefined
+    let next = index
 
-    if (arg.includes('=')) {
+    const hasEquals = arg.includes('=')
+
+    if (hasEquals) {
       const split = argKey.split('=')
-      argKey = split[0]
+      argKey = split[0]!
       argValue = split[1]
     } else {
       argValue = argv[index + 1]
     }
 
-    if (argValue && !argValue.startsWith('-')) value = argValue
+    if (argValue && !argValue.startsWith('-')) {
+      value = argValue
+      if (!hasEquals) next = index + 1
+    }
 
     if (alias) {
       for (const [aliasKey, aliasValue] of Object.entries(alias)) {
-        if (aliasKey.includes(argKey) || aliasValue.includes(argKey)) {
+        if (
+          aliasKey === argKey ||
+          (isString(aliasValue)
+            ? aliasValue === argKey
+            : aliasValue.includes(argKey))
+        ) {
           args[aliasKey] = value
           if (isString(aliasValue)) args[aliasValue] = value
           if (isArray(aliasValue)) for (const v of aliasValue) args[v] = value
-          return
+          return next
         }
       }
     }
 
     args[argKey] = value
+    return next
   }
 
   for (let i = 0, l = argv.length; i < l; i++) {
-    const arg = argv[i]
+    const arg = argv[i]!
 
     // '--flags' and '-alias'
-    if (isFlag(arg) || isAlias(arg)) setArg(arg, i)
+    if (isFlag(arg) || isAlias(arg)) i = setArg(arg, i)
     // 'arguments' (unprefixed)
-    else {
-      const prevArg: string | undefined = argv[i - 1]
-
-      if (!prevArg) {
-        if (!arg.includes('=')) args._.push(arg)
-      } else if (prevArg) {
-        if (!prevArg.startsWith('-') || prevArg.includes('=')) {
-          if (!arg.includes('=')) args._.push(arg)
-        }
-      }
-    }
+    else if (!arg.includes('=')) args._.push(arg)
   }
 
   if (defaults) {
