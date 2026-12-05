@@ -1,6 +1,6 @@
 {
   "name": "@hypernym/args",
-  "version": "0.3.7",
+  "version": "0.10.0",
   "author": "Ivo Dolenc",
   "description": "A fast and ultra lightweight CLI argument parser.",
   "license": "MIT",
@@ -37,8 +37,7 @@
     "esm"
   ],
   "imports": {
-    "#*": "./src/*.ts",
-    "#types": "./src/types.ts"
+    "#*": "./src/*.ts"
   },
   "scripts": {
     "build": "hyperbundler",
